@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School & Big Order Calendar</title>
+<style>
+:root{--red:#d71920;--dark:#a90f16;--yellow:#ffc928;--ink:#242424;--muted:#6b7280;--line:#e5e7eb;--bg:#f5f6f8}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--red),#ef4b35);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(22px,3vw,30px)}header p{margin:6px 0 0;color:#ffe8e8;font-size:14px}
+header button{background:var(--yellow);color:#2b2110;border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+main{max-width:1400px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.8fr);gap:18px}
+.panel{background:white;border-radius:14px;box-shadow:0 3px 15px #0000000b;padding:18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.month-title{font-size:23px;font-weight:800}.nav{display:flex;gap:7px}.nav button,.secondary{border:1px solid var(--line);background:white;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:700}
+.nav button:hover,.secondary:hover{background:#fff5f5;border-color:#f2b7b9}
+.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekdays div{text-align:center;color:var(--muted);font-size:12px;font-weight:bold;padding:8px 0}
+.day{min-height:112px;border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;cursor:pointer;overflow:hidden}
+.day:hover{border-color:var(--red);background:#fffafa}.day.other{opacity:.38;background:#f8f8f8}.day.today{border:2px solid var(--red)}
+.day.selected{background:#fff3d2;border-color:#e7ae00}.day-num{font-weight:bold;font-size:13px;margin-bottom:7px}
+.event-chip{font-size:10px;line-height:1.25;padding:5px 5px;border-radius:5px;background:#ffe3e3;color:#9e1118;margin:3px 0;overflow:hidden;border-left:3px solid #d71920}.event-chip .chip-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.event-chip .chip-food{font-size:9px;margin-top:2px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#493033}.event-chip.status-pending{background:#ffe3e3;border-left-color:#d71920;color:#9e1118}.event-chip.status-preparation{background:#fff1c7;border-left-color:#e0a000;color:#805600}.event-chip.status-confirmed{background:#dcfce7;border-left-color:#16a34a;color:#166534}.event-chip.status-completed{background:#dbeafe;border-left-color:#2563eb;color:#1e40af}
+.more{font-size:10px;color:var(--muted)}
+.side-title{font-size:18px;font-weight:800;margin:0 0 14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:bold;color:#555}
+input,textarea,select{width:100%;border:1px solid #d7dbe0;border-radius:8px;padding:10px;font:inherit;font-size:14px;background:#fff}
+textarea{min-height:75px;resize:vertical}.primary{border:0;border-radius:9px;background:var(--red);color:white;font-weight:bold;padding:12px 16px;cursor:pointer}.primary:hover{background:var(--dark)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.danger{color:#b42318;border-color:#f1c5c5}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.event-list{margin-top:20px}.event-card{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:9px;padding:11px;margin:9px 0}
+.event-card h3{margin:0 0 5px;font-size:15px}.event-card p{margin:4px 0;font-size:13px;line-height:1.4}.event-card .meta{color:var(--muted);font-size:12px}
+.event-actions{display:flex;gap:7px;margin-top:8px}.event-actions button{font-size:12px;padding:6px 9px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+@media(max-width:850px){main{grid-template-columns:1fr}.day{min-height:86px;padding:5px}.event-chip{font-size:10px}.panel{padding:13px}}
+@media(max-width:480px){main{padding:0 9px;margin:12px auto}.weekdays,.calendar{gap:3px}.day{min-height:74px}.event-chip{padding:3px}.month-title{font-size:19px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media print{header button,.nav,.form-panel,.event-actions{display:none!important}body{background:white}main{display:block;max-width:none}.panel{box-shadow:none;break-inside:avoid}.day{min-height:95px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>📅 School & Big Order Calendar</h1><p>Track school orders, serving schedules, important dates and event details.</p></div>
+  <button onclick="window.print()">Print Calendar</button>
+</header>
+<main>
+<section class="panel">
+  <div class="toolbar">
+    <div class="month-title" id="monthTitle"></div>
+    <div class="nav">
+      <button onclick="changeMonth(-1)">‹ Previous</button>
+      <button onclick="goToday()">Today</button>
+      <button onclick="changeMonth(1)">Next ›</button>
+    </div>
+  </div>
+  <div class="weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+  <div class="calendar" id="calendar"></div>
+  <p class="hint">Select a date on the calendar to view its schedule or add a new event. Your entries are saved in this browser on this device.</p>
+  <div class="event-list"><h2 class="side-title" id="selectedHeading">Selected Date</h2><div id="selectedEvents"></div></div>
+</section>
+<aside class="panel form-panel">
+  <h2 class="side-title" id="formHeading">Add Important Date</h2>
+  <form id="eventForm">
+    <input type="hidden" id="eventId">
+    <div class="form-grid">
+      <div class="field full"><label for="eventDate">EVENT DATE *</label><input type="date" id="eventDate" required></div>
+      <div class="field full"><label for="eventTitle">SCHOOL / CUSTOMER / EVENT NAME *</label><input id="eventTitle" placeholder="e.g. CNES School" required></div>
+      <div class="field full"><label for="orderDetails">ORDER / MEAL DETAILS</label><textarea id="orderDetails" placeholder="e.g. Spaghetti and 1-pc Chickenjoy"></textarea></div>
+      <div class="field full"><label for="status">BOOKING STATUS</label><select id="status"><option value="pending">Pending Confirmation</option><option value="preparation">For Preparation</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option></select></div>
+      <div class="field"><label for="time1">SERVING TIME 1</label><input type="time" id="time1"></div>
+      <div class="field"><label for="time2">SERVING TIME 2</label><input type="time" id="time2"></div>
+      <div class="field"><label for="time3">SERVING TIME 3 (OPTIONAL)</label><input type="time" id="time3"></div>
+      <div class="field"><label for="time4">SERVING TIME 4 (OPTIONAL)</label><input type="time" id="time4"></div>
+      <div class="field"><label for="quantity">QUANTITY / PAX</label><input type="number" min="0" id="quantity" placeholder="e.g. 300"></div>
+      <div class="field"><label for="contact">CONTACT PERSON</label><input id="contact" placeholder="Name / mobile"></div>
+      <div class="field full"><label for="notes">REMARKS / OTHER IMPORTANT DETAILS</label><textarea id="notes" placeholder="Delivery instructions, preparation reminders, assigned person..."></textarea></div>
+    </div>
+    <div class="actions"><button class="primary" type="submit" id="saveBtn">Save Event</button><button class="secondary" type="button" onclick="resetForm()">Clear</button></div>
+    <p class="hint">Tip: You can enter up to four serving times for one school order. Use the edit button to update an event later.</p>
+  </form>
+  <div class="actions"><button class="secondary" onclick="exportData()">Export Backup (JSON)</button><button class="secondary danger" onclick="clearAll()">Clear All Events</button></div>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+  <div class="actions"><button class="secondary" onclick="document.getElementById('importFile').click()">Import Backup</button></div>
+</aside>
+</main>
+<script>
+const STORAGE_KEY='school_big_order_calendar_v1';
+let events=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let viewDate=new Date(2026,11,1), selectedDate='2026-12-15';
+events=events.map(e=>({...e,status:e.status||'pending'}));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(events));render();}
+function prettyDate(key){if(!key)return '';return new Date(key+'T12:00:00').toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+function fmtTime(t){if(!t)return '';let [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});}
+function render(){
+ $('monthTitle').textContent=viewDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const first=new Date(viewDate.getFullYear(),viewDate.getMonth(),1), start=new Date(first);start.setDate(1-first.getDay());
+ let html='';
+ for(let i=0;i<42;i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);const key=dateKey(d);
+  const dayEvents=events.filter(e=>e.date===key);
+  html+=`<div class="day ${d.getMonth()!==viewDate.getMonth()?'other':''} ${key===dateKey(new Date())?'today':''} ${key===selectedDate?'selected':''}" onclick="selectDate('${key}')">
+   <div class="day-num">${d.getDate()}</div>${dayEvents.slice(0,3).map(e=>`<div class="event-chip status-${esc(e.status||'pending')}" title="${esc(e.title)} — ${esc(e.details||'Food not specified')}"><div class="chip-title">${esc(e.title)}</div><div class="chip-food">🍽 ${esc(e.details||'Food not specified')}</div></div>`).join('')}${dayEvents.length>3?`<div class="more">+${dayEvents.length-3} more</div>`:''}
+  </div>`;
+ }
+ $('calendar').innerHTML=html;renderSelected();
+}
+function renderSelected(){
+ $('selectedHeading').textContent=prettyDate(selectedDate);
+ const list=events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.times||[]).filter(Boolean).join().localeCompare((b.times||[]).filter(Boolean).join()));
+ if(!list.length){$('selectedEvents').innerHTML='<div class="empty">No events saved for this date yet.</div>';return;}
+ $('selectedEvents').innerHTML=list.map(e=>`<div class="event-card"><h3>${esc(e.title)}</h3>
+ <p><b>Order:</b> ${esc(e.details||'Not specified')}</p>
+ <p><b>Status:</b> ${esc(({pending:'Pending Confirmation',preparation:'For Preparation',confirmed:'Confirmed',completed:'Completed'})[e.status||'pending'])}</p>
+ <p><b>Serving time${e.times.filter(Boolean).length===1?'':'s'}:</b> ${e.times.filter(Boolean).map(fmtTime).join(' • ')||'Not specified'}</p>
+ ${e.quantity?`<p><b>Quantity / Pax:</b> ${esc(e.quantity)}</p>`:''}
+ ${e.contact?`<p><b>Contact:</b> ${esc(e.contact)}</p>`:''}${e.notes?`<p><b>Remarks:</b> ${esc(e.notes)}</p>`:''}
+ <div class="event-actions"><button class="secondary" onclick="editEvent('${e.id}')">Edit</button><button class="secondary danger" onclick="deleteEvent('${e.id}')">Delete</button></div></div>`).join('');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function selectDate(key){selectedDate=key;const d=new Date(key+'T12:00:00');viewDate=new Date(d.getFullYear(),d.getMonth(),1);$('eventDate').value=key;resetForm(false);render();}
+function changeMonth(n){viewDate.setMonth(viewDate.getMonth()+n);render();}
+function goToday(){const d=new Date();viewDate=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=dateKey(d);$('eventDate').value=selectedDate;render();}
+function resetForm(clearDate=true){$('eventForm').reset();$('eventId').value='';$('formHeading').textContent='Add Important Date';$('saveBtn').textContent='Save Event';if(clearDate)$('eventDate').value=selectedDate;}
+$('eventForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=$('eventId').value||String(Date.now());
+ const item={id,date:$('eventDate').value,title:$('eventTitle').value.trim(),details:$('orderDetails').value.trim(),status:$('status').value,times:[$('time1').value,$('time2').value,$('time3').value,$('time4').value],quantity:$('quantity').value,contact:$('contact').value.trim(),notes:$('notes').value.trim()};
+ if(!item.date||!item.title)return;
+ const idx=events.findIndex(x=>x.id===id);if(idx>=0)events[idx]=item;else events.push(item);
+ selectedDate=item.date;const d=new Date(item.date+'T12:00:00');viewDate=new Date(d.getFullYear(),d.getMonth(),1);resetForm();save();
+});
+function editEvent(id){const e=events.find(x=>x.id===id);if(!e)return;selectDate(e.date);$('eventId').value=e.id;$('eventDate').value=e.date;$('eventTitle').value=e.title;$('orderDetails').value=e.details;$('status').value=e.status||'pending';$('time1').value=e.times[0]||'';$('time2').value=e.times[1]||'';$('time3').value=e.times[2]||'';$('time4').value=e.times[3]||'';$('quantity').value=e.quantity||'';$('contact').value=e.contact||'';$('notes').value=e.notes||'';$('formHeading').textContent='Edit Event';$('saveBtn').textContent='Update Event';}
+function deleteEvent(id){if(!confirm('Delete this event?'))return;events=events.filter(e=>e.id!==id);save();}
+function exportData(){const blob=new Blob([JSON.stringify(events,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='school-big-order-calendar-backup.json';a.click();URL.revokeObjectURL(a.href);}
+function importData(ev){const file=ev.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();events=data;save();alert('Calendar backup imported successfully.');}catch{alert('Invalid backup file.');}};r.readAsText(file);ev.target.value='';}
+function clearAll(){if(!confirm('This will permanently clear all saved calendar events in this browser. Continue?'))return;events=[];save();resetForm();}
+$('eventDate').value=selectedDate;
+render();
+// Example entry requested: preloaded for Dec 15, 2026.
+if(!events.some(e=>e.date==='2026-12-15'&&e.title.toLowerCase()==='cnes school')){
+ events.push({id:'sample-cnes-20261215',date:'2026-12-15',title:'CNES School',details:'Spaghetti and 1-pc Chickenjoy',times:['09:00','13:00','',''],quantity:'',contact:'',notes:'Sample schedule — edit or delete this entry as needed.',status:'confirmed'});
+ save();
+}
+</script>
+</body>
+</html>
